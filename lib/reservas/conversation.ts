@@ -1,3 +1,4 @@
+import { isReservationRequest } from "./intent";
 import { bogotaDateString } from "@/lib/reservas/availability";
 
 export type ReservationDraft = {
@@ -146,21 +147,48 @@ export function analyzeReservationConversation(
 
   if (!userMessages.length) return null;
 
-  const transcript = userMessages.join("\n");
-  const normalized = normalize(transcript);
-  const hasReservationIntent =
-    /(reserv|mesa|visitar|visita|cupo|disponibilidad|esta\s+noche|hoy|manana|fecha|hora)/.test(
-      normalized,
-    );
-
-  if (!hasReservationIntent) return null;
-
-  const nombre = parseName(transcript);
-  const telefono = parsePhone(transcript);
-  const email = parseEmail(transcript);
-  const fecha = parseExplicitDate(transcript);
-  const hora = parseTime(transcript);
-  const personas = parsePeople(transcript);
+  // Keep fields within the current booking, resetting them at a topic change.
+  let active = false;
+  let fields: Partial<Pick<ReservationDraft, "nombre" | "telefono" | "email" | "fecha" | "hora" | "personas">> = {};
+  for (const message of userMessages) {
+    const text = normalize(message);
+    const request = isReservationRequest(message);
+    const otherTopic = /\b(?:queja|reclamo|problema|devolucion|mal servicio|menu|carta|comer|patacon|hamburguesa|cerveza|coctel|domicilio|pedido|cuanto cuesta)\b/.test(text);
+    const edit = /\b(?:cambia|cambiar|cambial[ao]|modifica|modificar|ajusta|ajustar|corrige|corregir|ahora|mejor)\b/.test(text);
+    const newBooking = /\b(?:otra|nueva|segunda|adicional)\s+(?:reserva|mesa)\b/.test(text);
+    if (otherTopic && !request && !edit) {
+      active = false;
+      fields = {};
+      continue;
+    }
+    if (request) {
+      if (!active || newBooking) fields = {};
+      active = true;
+    } else if (active) {
+      const followUp = message.length <= 180 && (
+        edit || /\d|nombre|llamo|telefono|celular|correo|email|hoy|manana|fecha|hora|a nombre de/.test(text) ||
+        /^(si|claro|correcto|de una|perfecto|no|gracias)[.! ]*$/.test(text)
+      );
+      if (!followUp || otherTopic) {
+        active = false;
+        fields = {};
+        continue;
+      }
+    }
+    if (!active) continue;
+    // Parse each turn independently so a correction overrides an older format.
+    const parsed = {
+      nombre: parseName(message),
+      telefono: parsePhone(message),
+      email: parseEmail(message),
+      fecha: parseExplicitDate(message),
+      hora: parseTime(message),
+      personas: parsePeople(message),
+    };
+    fields = { ...fields, ...Object.fromEntries(Object.entries(parsed).filter(([, value]) => value !== undefined)) };
+  }
+  if (!active) return null;
+  const { nombre, telefono, email, fecha, hora, personas } = fields;
 
   const missing: ReservationDraft["missing"] = [];
   if (!fecha) missing.push("fecha");
