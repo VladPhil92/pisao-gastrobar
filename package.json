@@ -63,14 +63,14 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "lucide-react": "^1.47.0",
-    "next": "16.3.6",
+    "next": "16.5.3",
     "next-auth": "5.0.0-beta.32",
     "pg": "^8.23.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.88.0",
     "tailwind-merge": "^3.7.0",
-    "zod": "^4.6.5",
+    "zod": "^4.6.6",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -81,12 +81,12 @@
     "@types/react-dom": "^19",
     "dotenv": "^18.0.1",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.9.8",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "prisma": "7.10.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
@@ -95,11 +95,11 @@
     "@hono/node-server": "1.19.15",
     "baseline-browser-mapping": "2.11.0",
     "deepmerge-ts": "8.0.0",
-    "fast-uri": "3.1.6",
     "hono": "4.13.5",
     "mysql2": "3.23.1",
     "nanoid": "3.3.18",
-    "valibot": "1.4.2"
+    "valibot": "1.4.2",
+    "effect": "3.22.6"
   },
   "allowScripts": {
     "@prisma/engines@7.10.0": true,
