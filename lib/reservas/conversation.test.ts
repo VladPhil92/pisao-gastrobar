@@ -52,3 +52,25 @@ test("a new booking after a different topic does not reuse old guest data", () =
   assert.equal(draft.nombre, undefined);
   assert.equal(draft.telefono, undefined);
 });
+
+test("common booking openings are recognized", () => {
+  for (const content of ["Necesito una mesa mañana a las 7 pm para 4", "¿Hay cupo mañana a las 7 pm para 4?"]) {
+    const draft = analyzeReservationConversation([{ role: "user", content }]);
+    assert.ok(draft, content);
+    assert.equal(draft.hora, "19:00");
+    assert.equal(draft.personas, 4);
+  }
+});
+
+test("editing a booking preserves previously collected fields", () => {
+  const draft = analyzeReservationConversation([
+    { role: "user", content: "Reservar mañana a las 7 pm para 4, a nombre de Ana, teléfono 3001234567" },
+    { role: "user", content: "Cambia la reserva a las 8 pm" },
+  ]);
+  assert.ok(draft);
+  assert.equal(draft.hora, "20:00");
+  assert.equal(draft.personas, 4);
+  assert.equal(draft.nombre, "Ana");
+  assert.equal(draft.telefono, "3001234567");
+  assert.equal(draft.ready, true);
+});

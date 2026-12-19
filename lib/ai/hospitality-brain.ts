@@ -1,3 +1,5 @@
+import { isReservationRequest } from "../reservas/intent";
+
 export type GuestState =
   | "browsing"
   | "deciding"
@@ -100,7 +102,7 @@ function inferIntent(transcript: string): HospitalityIntent {
   if (/(queja|reclamo|problema|malo|terrible|demora|inconforme|devolucion|mal servicio)/.test(text)) {
     return "service";
   }
-  if (/(reserv|mesa\s+para|cupo\s+de\s+mesa|disponibilidad\s+(?:de\s+)?(?:mesa|reserva)|quiero\s+(?:ir|venir|visitar)|podemos\s+(?:ir|venir))/.test(text)) {
+  if (isReservationRequest(transcript)) {
     return "reservation";
   }
   if (/(evento|cumple|cumpleanos|aniversario|celebr|corporativo|fiesta)/.test(text)) {

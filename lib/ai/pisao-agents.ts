@@ -1,3 +1,5 @@
+import { isReservationRequest } from "../reservas/intent";
+
 export type PisaoAgentId =
   | "anfitrion"
   | "ventas"
@@ -44,7 +46,7 @@ export const PISAO_AGENTS: Record<PisaoAgentId, PisaoAgent> = {
   },
 };
 
-const intentPatterns: Array<{ agent: PisaoAgentId; pattern: RegExp }> = [
+const intentPatterns: Array<{ agent: PisaoAgentId; pattern: RegExp | ((message: string) => boolean) }> = [
   {
     agent: "servicio",
     pattern:
@@ -52,8 +54,7 @@ const intentPatterns: Array<{ agent: PisaoAgentId; pattern: RegExp }> = [
   },
   {
     agent: "reservas",
-    pattern:
-      /(reserv|mesa\s+para|separar\s+(?:una?\s+)?mesa|cupo\s+(?:de\s+)?mesa|disponibilidad\s+(?:de\s+)?(?:mesa|reserva)|quiero\s+(?:ir|venir|visitar)|podemos\s+(?:ir|venir))/i,
+    pattern: isReservationRequest,
   },
   {
     agent: "eventos",
@@ -68,7 +69,7 @@ const intentPatterns: Array<{ agent: PisaoAgentId; pattern: RegExp }> = [
 ];
 
 export function routePisaoAgent(message: string): PisaoAgent {
-  const match = intentPatterns.find(({ pattern }) => pattern.test(message));
+  const match = intentPatterns.find(({ pattern }) => typeof pattern === "function" ? pattern(message) : pattern.test(message));
   return PISAO_AGENTS[match?.agent ?? "anfitrion"];
 }
 
